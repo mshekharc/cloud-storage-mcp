@@ -17,7 +17,8 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "mega.py>=1.0.8",
+    "requests>=2.28.0",
+    "pycryptodome>=3.15.0",
     "tenacity>=8.0.0",
     "boxsdk[jwt]>=3.0.0,<4.0",
     "O365>=2.0.0",
