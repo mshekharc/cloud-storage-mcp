@@ -2,6 +2,8 @@
 
 ## [0.2.0] - 2026-12-16
 ### Fixed
+- Mega search now works: it was iterating the single `(handle, node)` tuple `Mega.find()` returns and failed on every call. It now does a case-insensitive substring match over all file and folder names, excluding trash.
+- Mega download now passes the `(handle, node)` tuple `Mega.download()` expects (it was passing the bare handle and failed), and returns the path built from the node's real name.
 - MCP server works with the mcp 2.x SDK. A fresh install pulled in mcp 2.3.0, which removed the low-level `Server.list_tools()` / `Server.call_tool()` decorators, so `cloud-storage-mcp` failed at import with `AttributeError: 'Server' object has no attribute 'list_tools'`
 ### Changed
 - `mcp_server.py` ported to `mcp.server.mcpserver.MCPServer` with `@mcp.tool()`. All seven tool names, their parameters (including the `provider` enum), descriptions and the indented-JSON text results are unchanged; failures inside a tool are still returned as `{"error": "..."}`. Stdio transport and the `cloud-storage-mcp` entry point are unchanged

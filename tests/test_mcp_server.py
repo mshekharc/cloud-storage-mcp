@@ -151,13 +151,23 @@ def test_mega_list_folder(mega_client):
 
 
 def test_mega_search(mega_client):
-    # search_files() iterates over what find() returns and reads node dicts,
-    # so the mock returns a list of nodes here.
-    mega_client.find.side_effect = None
-    mega_client.find.return_value = [FILE[1]]
-    assert _call("storage_search", {"provider": "mega", "query": "report"}) == [
-        {"id": "FH", "name": "report.pdf", "type": "file", "size": 42}
+    # Matches names case-insensitively across get_files(); skips trash and nameless nodes.
+    mega_client._trash_folder_node_id = "TR"
+    mega_client.get_files.return_value = {
+        "F1": {"t": 1, "p": "ROOT", "a": {"n": "Docs"}},
+        "FH": {"t": 0, "p": "F1", "s": 42, "a": {"n": "Report.pdf"}},
+        "FX": {"t": 0, "p": "TR", "s": 7, "a": {"n": "old report.txt"}},
+        "R0": {"t": 2, "a": {"n": "Cloud Drive"}},
+        "BAD": {"t": 0, "a": False},
+    }
+    assert _call("storage_search", {"provider": "mega", "query": "rEpOrT"}) == [
+        {"id": "FH", "name": "Report.pdf", "type": "file", "size": 42}
     ]
+    mega_client.find.assert_not_called()
+
+
+def test_mega_search_no_results(mega_client):
+    assert _call("storage_search", {"provider": "mega", "query": "nothing"}) == []
 
 
 def test_mega_upload(mega_client, tmp_path):
@@ -171,7 +181,7 @@ def test_mega_upload(mega_client, tmp_path):
 def test_mega_download(mega_client, tmp_path):
     result = _call("storage_download", {"provider": "mega", "file_name": "report.pdf", "local_dest": str(tmp_path)})
     assert result == str(tmp_path / "report.pdf")
-    mega_client.download.assert_called_once_with("FH", str(tmp_path))
+    mega_client.download.assert_called_once_with(FILE, str(tmp_path))
 
 
 def test_mega_create_folder(mega_client):

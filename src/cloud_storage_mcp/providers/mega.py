@@ -68,19 +68,24 @@ class MegaProvider(StorageProvider):
         return result
 
     def search_files(self, query: str) -> list[dict]:
+        """Case-insensitive substring search over all file and folder names (trash excluded)."""
         m = self._get_client()
-        results = self._call(m.find, query)
-        if not results:
-            return []
+        files = self._call(m.get_files)
+        trash = getattr(m, "_trash_folder_node_id", None)
+        q = query.lower()
         output = []
-        for item in results:
-            attrs = item.get("a", {})
-            output.append({
-                "id": item.get("h"),
-                "name": attrs.get("n", "[no name]") if attrs else "[no name]",
-                "type": "folder" if item.get("t") == 1 else "file",
-                "size": item.get("s", 0),
-            })
+        for node_id, node in files.items():
+            attrs = node.get("a")
+            name = attrs.get("n") if isinstance(attrs, dict) else None
+            if node.get("t") not in (0, 1) or not name or node.get("p") == trash:
+                continue
+            if q in name.lower():
+                output.append({
+                    "id": node_id,
+                    "name": name,
+                    "type": "folder" if node.get("t") == 1 else "file",
+                    "size": node.get("s", 0),
+                })
         return output
 
     @retry(wait=wait_exponential(multiplier=1, min=2, max=10),
@@ -105,8 +110,9 @@ class MegaProvider(StorageProvider):
         results = self._call(m.find, file_name)
         if not results:
             raise FileNotFoundError(f"File not found on Mega: {file_name}")
-        self._call(m.download, results[0], local_dest)
-        return os.path.join(local_dest, file_name)
+        self._call(m.download, results, local_dest)
+        name = (results[1].get("a") or {}).get("n") or os.path.basename(file_name)
+        return os.path.join(local_dest, name)
 
     def create_folder(self, folder_name: str, parent_folder: str | None = None) -> dict:
         m = self._get_client()
