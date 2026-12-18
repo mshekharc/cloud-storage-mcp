@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- **Google Drive provider** (`provider="gdrive"`), using the official Drive API v3 client. It supports OAuth for installed (Desktop) apps, with a cached and auto-refreshed token, and service-account keys.
+  - Nested folder paths, `id:<fileId>` addressing, and a clear error for ambiguous names.
+  - Paginated listing, name search, resumable chunked uploads, and streamed downloads.
+  - Export of Google Docs, Sheets, Slides and Drawings to `.docx`, `.xlsx`, `.pptx` and `.pdf`.
+  - Shared-drive support. Delete moves items to the trash.
+- `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `GDRIVE_SERVICE_ACCOUNT_FILE` settings, an interactive setup prompt, and `tests/test_gdrive.py` (17 offline tests against a mocked Drive service).
+- `scripts/gdrive_smoke.py`: an optional live round-trip check against a real Drive account (not run in CI).
+### Changed
+- The `provider` enum of every tool now includes `gdrive`.
+- New dependencies: `google-api-python-client`, `google-auth`, `google-auth-oauthlib`.
+
 ## [0.2.0] - 2026-12-16
 ### Fixed
 - Mega search now works: it was iterating the single `(handle, node)` tuple `Mega.find()` returns and failed on every call. It now does a case-insensitive substring match over all file and folder names, excluding trash.

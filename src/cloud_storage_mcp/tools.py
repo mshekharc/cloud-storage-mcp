@@ -1,4 +1,4 @@
-_PROVIDER_ENUM = ["mega", "box", "onedrive"]
+_PROVIDER_ENUM = ["mega", "box", "onedrive", "gdrive"]
 
 TOOL_SPECS = [
     {

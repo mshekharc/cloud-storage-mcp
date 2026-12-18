@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cloud-storage-mcp"
 version = "0.2.0"
-description = "MCP server and Claude-powered CLI for Mega.nz, Box, and OneDrive — one tool to manage all your cloud storage"
+description = "MCP server and Claude-powered CLI for Mega.nz, Box, OneDrive, and Google Drive — one tool to manage all your cloud storage"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Mrigank Shekhar Chaubey", email = "mriganksc@infinitywards.com" }]
-keywords = ["mcp", "claude", "mega", "box", "onedrive", "cloud-storage", "anthropic", "ai"]
+keywords = ["mcp", "claude", "mega", "box", "onedrive", "google-drive", "gdrive", "cloud-storage", "anthropic", "ai"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -22,6 +22,9 @@ dependencies = [
     "tenacity>=8.0.0",
     "boxsdk[jwt]>=3.0.0,<4.0",
     "O365>=2.0.0",
+    "google-api-python-client>=2.100",
+    "google-auth>=2.20",
+    "google-auth-oauthlib>=1.2",
     "anthropic>=0.105.0",
     "mcp>=2.3,<3",
     "click>=8.1.0",

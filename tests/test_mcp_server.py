@@ -121,7 +121,7 @@ def test_tool_schemas_match_tool_specs():
         schema = tool.input_schema
         assert set(schema["properties"]) == set(spec["schema"]["properties"])
         assert set(schema["required"]) == set(spec["schema"]["required"])
-        assert schema["properties"]["provider"]["enum"] == ["mega", "box", "onedrive"]
+        assert schema["properties"]["provider"]["enum"] == ["mega", "box", "onedrive", "gdrive"]
         for prop, prop_spec in spec["schema"]["properties"].items():
             if "description" in prop_spec:
                 assert schema["properties"][prop]["description"] == prop_spec["description"]

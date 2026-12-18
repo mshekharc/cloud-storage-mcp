@@ -9,7 +9,7 @@ _CONFIG_FILE = _CONFIG_DIR / "config"
 # Credentials stored in plaintext at _CONFIG_FILE with mode 0o600.
 # Use env vars for stronger isolation in CI/production environments.
 
-PROVIDERS = ["mega", "box", "onedrive"]
+PROVIDERS = ["mega", "box", "onedrive", "gdrive"]
 
 
 def _load() -> configparser.ConfigParser:
@@ -82,6 +82,28 @@ def get_provider_creds(provider: str) -> dict:
             "tenant_id": input("  Tenant ID (press Enter for personal account): ").strip() or "common",
         }
         parser["onedrive"] = creds
+        _save(parser)
+        return creds
+
+    elif provider == "gdrive":
+        sa_file = os.environ.get("GDRIVE_SERVICE_ACCOUNT_FILE")
+        if sa_file:
+            return {"service_account_file": sa_file}
+        client_id = os.environ.get("GDRIVE_CLIENT_ID")
+        client_secret = os.environ.get("GDRIVE_CLIENT_SECRET")
+        if client_id and client_secret:
+            return {"client_id": client_id, "client_secret": client_secret}
+        parser = _load()
+        if parser.has_section("gdrive") and (parser.get("gdrive", "client_id", fallback=None)
+                                             or parser.get("gdrive", "service_account_file", fallback=None)):
+            return dict(parser["gdrive"])
+        print("\nGoogle Drive setup — create an OAuth client (Desktop app) at "
+              "https://console.cloud.google.com/apis/credentials and enable the Drive API")
+        creds = {
+            "client_id": input("  Client ID: ").strip(),
+            "client_secret": getpass.getpass("  Client Secret: ").strip(),
+        }
+        parser["gdrive"] = creds
         _save(parser)
         return creds
 

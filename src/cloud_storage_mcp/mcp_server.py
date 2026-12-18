@@ -17,7 +17,7 @@ from .registry import get_provider
 mcp = MCPServer("cloud-storage-mcp")
 app = mcp  # backwards-compatible name used by 0.1.x
 
-Provider = Literal["mega", "box", "onedrive"]
+Provider = Literal["mega", "box", "onedrive", "gdrive"]
 
 
 def _run(provider: str, fn: Callable[[StorageProvider], Any]) -> str:

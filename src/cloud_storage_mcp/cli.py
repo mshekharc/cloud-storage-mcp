@@ -7,7 +7,7 @@ from .config import get_anthropic_key, PROVIDERS
 
 SYSTEM = (
     "You are a helpful assistant for managing cloud storage across multiple providers "
-    "(Mega.nz, Box, OneDrive). Use the provided tools to list, search, upload, download, "
+    "(Mega.nz, Box, OneDrive, Google Drive). Use the provided tools to list, search, upload, download, "
     "create folders, and delete files. Always ask which provider the user means if unclear. "
     "Always confirm before deleting anything."
 )
@@ -43,13 +43,13 @@ def _run_tool(name: str, args: dict):
 @click.option("--provider", type=click.Choice(PROVIDERS), default=None,
               help="Pre-select a provider (can also specify per request)")
 def chat(model: str, provider: str | None):
-    """Claude-powered CLI for Mega, Box, and OneDrive."""
+    """Claude-powered CLI for Mega, Box, OneDrive, and Google Drive."""
     api_key = get_anthropic_key()
     client = anthropic.Anthropic(api_key=api_key)
     tools = as_anthropic_tools()
     messages = []
 
-    provider_hint = f" [{provider}]" if provider else " [mega/box/onedrive]"
+    provider_hint = f" [{provider}]" if provider else " [mega/box/onedrive/gdrive]"
     click.echo(f"Cloud Storage MCP — type 'exit' to quit{provider_hint}\n")
 
     while True:
@@ -57,7 +57,7 @@ def chat(model: str, provider: str | None):
         if user_input.lower() in ("exit", "quit"):
             break
 
-        if provider and "mega" not in user_input.lower() and "box" not in user_input.lower() and "onedrive" not in user_input.lower():
+        if provider and not any(n in user_input.lower() for n in (*PROVIDERS, "google drive")):
             user_input = f"[Using provider: {provider}] {user_input}"
 
         messages.append({"role": "user", "content": user_input})
