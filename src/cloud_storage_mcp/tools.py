@@ -1,4 +1,6 @@
 _PROVIDER_ENUM = ["mega", "box", "onedrive", "gdrive"]
+PQ_UPLOAD = "Encrypt before upload (overrides CLOUD_STORAGE_PQ)"
+PQ_DOWNLOAD = "Decrypt .age downloads (overrides CLOUD_STORAGE_PQ)"
 
 TOOL_SPECS = [
     {
@@ -45,6 +47,7 @@ TOOL_SPECS = [
                 "provider": {"type": "string", "enum": _PROVIDER_ENUM},
                 "local_path": {"type": "string", "description": "Absolute path to the local file"},
                 "remote_folder": {"type": "string", "description": "Destination folder (omit for root)"},
+                "encrypt": {"type": "boolean", "description": PQ_UPLOAD},
             },
             "required": ["provider", "local_path"],
         },
@@ -58,6 +61,7 @@ TOOL_SPECS = [
                 "provider": {"type": "string", "enum": _PROVIDER_ENUM},
                 "file_name": {"type": "string", "description": "Name of the file to download"},
                 "local_dest": {"type": "string", "description": "Local directory to save to (default: current dir)"},
+                "encrypt": {"type": "boolean", "description": PQ_DOWNLOAD},
             },
             "required": ["provider", "file_name"],
         },

@@ -1,7 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-19
 ### Added
+- **Opt-in post-quantum client-side encryption** for every provider, built on the official `age` tool (v1.3.0 or newer) and its native hybrid **ML-KEM-768 + X25519** recipients.
+  - Enable it per call (`encrypt` on `storage_upload` / `storage_download`), with `CLOUD_STORAGE_PQ=1`, or with `[pq] enabled = true` in the config.
+  - Downloads are decrypted only after every chunk is authenticated, and they work by name, nested path or `id:<fileId>`.
+  - Without a usable identity, the ciphertext is kept unchanged.
+- `cloud-storage keygen [--passphrase]`: creates a local key pair in `~/.config/cloud-storage-mcp/pq/` (0700/0600, or an owner-only ACL on Windows). Transfers of files inside the key directory are refused.
+- `pq` extra (`pywin32` on Windows); `docs/PQ_ENCRYPTION.md` with the design and the threat model.
+- `tests/test_pq.py`: round-trips, tamper/truncate/wrong-key rejection, interop with the `age` CLI in both directions, key-file protection, and config precedence. CI installs age v1.4.0, pinned by SHA-256.
 - **Google Drive provider** (`provider="gdrive"`), using the official Drive API v3 client. It supports OAuth for installed (Desktop) apps, with a cached and auto-refreshed token, and service-account keys.
   - Nested folder paths, `id:<fileId>` addressing, and a clear error for ambiguous names.
   - Paginated listing, name search, resumable chunked uploads, and streamed downloads.
@@ -11,6 +18,8 @@
 - `scripts/gdrive_smoke.py`: an optional live round-trip check against a real Drive account (not run in CI).
 ### Changed
 - The `provider` enum of every tool now includes `gdrive`.
+- `storage_upload` and `storage_download` take an optional `encrypt` boolean. With PQ off, behaviour is byte-identical to 0.2.0.
+- `cloud-storage` is now a command group: running it with no subcommand still starts the chat, and `cloud-storage keygen` is new.
 - New dependencies: `google-api-python-client`, `google-auth`, `google-auth-oauthlib`.
 
 ## [0.2.0] - 2026-12-16

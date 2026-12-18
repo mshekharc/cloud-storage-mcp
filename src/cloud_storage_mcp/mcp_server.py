@@ -11,8 +11,9 @@ from typing import Annotated, Any, Callable, Literal
 from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 
-from .providers.base import StorageProvider
+from .providers.base import StorageProvider, download, upload
 from .registry import get_provider
+from .tools import PQ_DOWNLOAD, PQ_UPLOAD
 
 mcp = MCPServer("cloud-storage-mcp")
 app = mcp  # backwards-compatible name used by 0.1.x
@@ -60,8 +61,9 @@ def storage_upload(
     provider: Provider,
     local_path: Annotated[str, Field(description="Absolute path to the local file")],
     remote_folder: Annotated[str | None, Field(description="Destination folder (omit for root)")] = None,
+    encrypt: Annotated[bool | None, Field(description=PQ_UPLOAD)] = None,
 ) -> str:
-    return _run(provider, lambda p: p.upload_file(local_path, remote_folder))
+    return _run(provider, lambda p: upload(p, local_path, remote_folder, encrypt))
 
 
 @mcp.tool(name="storage_download", description="Download a file from a cloud storage provider",
@@ -70,8 +72,9 @@ def storage_download(
     provider: Provider,
     file_name: Annotated[str, Field(description="Name of the file to download")],
     local_dest: Annotated[str, Field(description="Local directory to save to (default: current dir)")] = ".",
+    encrypt: Annotated[bool | None, Field(description=PQ_DOWNLOAD)] = None,
 ) -> str:
-    return _run(provider, lambda p: p.download_file(file_name, local_dest))
+    return _run(provider, lambda p: download(p, file_name, local_dest, encrypt))
 
 
 @mcp.tool(name="storage_create_folder", description="Create a new folder in a cloud storage provider",

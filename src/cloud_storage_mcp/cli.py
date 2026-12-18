@@ -1,9 +1,12 @@
 import json
+import sys
 import click
 import anthropic
 from .tools import as_anthropic_tools
 from .registry import get_provider
 from .config import get_anthropic_key, PROVIDERS
+from .pq import generate_keys
+from .providers.base import download, upload
 
 SYSTEM = (
     "You are a helpful assistant for managing cloud storage across multiple providers "
@@ -16,8 +19,9 @@ _DISPATCH = {
     "storage_info":          lambda p, a: p.get_storage_info(),
     "storage_list":          lambda p, a: p.list_files(a.get("folder_path")),
     "storage_search":        lambda p, a: p.search_files(a["query"]),
-    "storage_upload":        lambda p, a: p.upload_file(a["local_path"], a.get("remote_folder")),
-    "storage_download":      lambda p, a: p.download_file(a["file_name"], a.get("local_dest", ".")),
+    "storage_upload":        lambda p, a: upload(p, a["local_path"], a.get("remote_folder"), a.get("encrypt")),
+    "storage_download":      lambda p, a: download(p, a["file_name"], a.get("local_dest", "."),
+                                                   a.get("encrypt"), interactive=sys.stdin.isatty()),
     "storage_create_folder": lambda p, a: p.create_folder(a["folder_name"], a.get("parent_folder")),
     "storage_delete":        lambda p, a: _confirmed_delete(p, a["file_name"]),
 }
@@ -37,13 +41,16 @@ def _run_tool(name: str, args: dict):
         return {"error": str(e)}
 
 
-@click.command()
+@click.group(invoke_without_command=True)
 @click.option("--model", default="claude-sonnet-4-6", show_default=True,
               envvar="CLOUD_STORAGE_MODEL", help="Anthropic model to use")
 @click.option("--provider", type=click.Choice(PROVIDERS), default=None,
               help="Pre-select a provider (can also specify per request)")
-def chat(model: str, provider: str | None):
+@click.pass_context
+def chat(ctx, model: str, provider: str | None):
     """Claude-powered CLI for Mega, Box, OneDrive, and Google Drive."""
+    if ctx.invoked_subcommand:
+        return
     api_key = get_anthropic_key()
     client = anthropic.Anthropic(api_key=api_key)
     tools = as_anthropic_tools()
@@ -93,6 +100,17 @@ def chat(model: str, provider: str | None):
                 messages.append({"role": "user", "content": tool_results})
             else:
                 break
+
+
+@chat.command()
+@click.option("--passphrase", is_flag=True, help="Protect the identity with a terminal passphrase.")
+def keygen(passphrase: bool):
+    """Generate a local post-quantum age key pair."""
+    try:
+        directory = generate_keys(passphrase)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from None
+    click.echo(f"PQ keys saved in {directory}. Back up the identity before uploading files.")
 
 
 if __name__ == "__main__":

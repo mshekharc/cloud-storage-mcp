@@ -1,6 +1,6 @@
 # cloud-storage-mcp
 
-One MCP server and Claude-powered CLI to manage **Mega.nz**, **Box**, **OneDrive**, and **Google Drive** — all from a single install.
+One MCP server and Claude-powered CLI to manage **Mega.nz**, **Box**, **OneDrive**, and **Google Drive** — all from a single install. Optional **post-quantum (ML-KEM-768) client-side encryption** works across all of them.
 
 ## Install
 
@@ -97,6 +97,25 @@ Add to Claude Code (`~/.claude/settings.json`):
 }
 ```
 
+## Post-quantum encryption (opt-in)
+
+Every provider here protects your keys with classical cryptography (RSA/ECDH). That leaves stored and in-transit data open to *harvest now, decrypt later* attacks by a future quantum computer. cloud-storage-mcp can encrypt files **on your machine before upload** with the official [age](https://github.com/FiloSottile/age) tool, using its native hybrid **ML-KEM-768 + X25519** recipients.
+
+```bash
+pip install "cloud-storage-mcp[pq]"
+# install age >= 1.3.0 (https://github.com/FiloSottile/age/releases) and put it on PATH
+cloud-storage keygen          # creates ~/.config/cloud-storage-mcp/pq/ (back up identity.txt!)
+export CLOUD_STORAGE_PQ=1     # or pass "encrypt": true to storage_upload / storage_download
+```
+
+- Uploads become `name.ext.age`.
+- Downloads of `.age` files are decrypted locally. Tampered or truncated files are rejected, and no partial plaintext is left behind.
+- Files stay readable without this tool: `age -d -i ~/.config/cloud-storage-mcp/pq/identity.txt file.age`.
+- File names, sizes and metadata are **not** hidden.
+- If you lose the identity file, the data is gone.
+
+Details and the threat model are in [docs/PQ_ENCRYPTION.md](docs/PQ_ENCRYPTION.md).
+
 ## Available MCP Tools
 
 | Tool | Description |
@@ -104,8 +123,8 @@ Add to Claude Code (`~/.claude/settings.json`):
 | `storage_info` | Get storage usage and quota |
 | `storage_list` | List files and folders |
 | `storage_search` | Search by name |
-| `storage_upload` | Upload a local file |
-| `storage_download` | Download a file |
+| `storage_upload` | Upload a local file (optional `encrypt`) |
+| `storage_download` | Download a file (optional `encrypt` to decrypt `.age`) |
 | `storage_create_folder` | Create a folder |
 | `storage_delete` | Delete a file or folder |
 

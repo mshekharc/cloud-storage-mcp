@@ -19,6 +19,17 @@ def _load() -> configparser.ConfigParser:
     return parser
 
 
+def pq_enabled(override: bool | None) -> bool:
+    if override is not None:
+        return override
+    value = os.environ.get("CLOUD_STORAGE_PQ")
+    if value is None:
+        return _load().getboolean("pq", "enabled", fallback=False)
+    if value not in ("0", "1"):
+        raise ValueError("Set CLOUD_STORAGE_PQ to 1 or 0.")
+    return value == "1"
+
+
 def _save(parser: configparser.ConfigParser):
     _CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     with open(_CONFIG_FILE, "w") as f:
